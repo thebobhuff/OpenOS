@@ -216,6 +216,30 @@ The first build downloads the Alpine virtual kernel over HTTPS. Subsequent
 launches use the local kernel and ramdisk. Run the automated boot check from
 PowerShell with `wsl -d Ubuntu -- make check`.
 
+## Wear OS app
+
+The standalone Wear OS app provides a BobOS clock with the watch's live
+battery level and charging status. Tap the dial to open the scrolling
+launcher. The launcher includes a timer with 1-, 5-, and 10-minute presets
+and a stopwatch. The app follows Wear OS display and sleep settings.
+
+Build from Linux or Ubuntu WSL using JDK 17, Python 3, Android SDK
+Platform 36, and Android SDK Build-Tools 36.0.0:
+
+```sh
+ANDROID_HOME=/path/to/android-sdk sh tools/build-wear.sh
+```
+
+With the watch paired and connected over ADB, install and launch the app:
+
+```sh
+adb install -r build/wear/BobOS.apk
+adb shell am start -n io.openos.bobos/.MainActivity
+```
+
+The build keeps its development signing key under `build/wear/`.
+Keep that key to install later development builds over an earlier copy.
+
 ## Hardware status
 
 `build/Image` and `build/initramfs.cpio.gz` target QEMU's ARM64 `virt`
