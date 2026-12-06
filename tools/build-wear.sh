@@ -15,13 +15,16 @@ output=build/wear
 mkdir -p "$output"
 work=$(mktemp -d "$output/apk.XXXXXX")
 trap 'rm -rf "$work"' EXIT
-mkdir "$work/classes" "$work/dex"
+mkdir "$work/classes" "$work/dex" "$work/assets"
+if [ -n "${BOBOS_WEAR_MUSE_TOKEN_FILE:-}" ]; then
+    cp "$BOBOS_WEAR_MUSE_TOKEN_FILE" "$work/assets/muse-token"
+fi
 
 "$tools/aapt2" compile --dir wear/res -o "$work/resources.zip"
-"$tools/aapt2" link -I "$platform" --manifest wear/AndroidManifest.xml \
+"$tools/aapt2" link -I "$platform" --manifest wear/AndroidManifest.xml -A "$work/assets" \
     -o "$work/unsigned.apk" "$work/resources.zip"
 javac --release 8 -classpath "$platform" -d "$work/classes" \
-    wear/src/io/openos/bobos/MainActivity.java
+    wear/src/io/openos/bobos/*.java
 jar cf "$work/classes.jar" -C "$work/classes" .
 "$tools/d8" --lib "$platform" --min-api 28 --output "$work/dex" "$work/classes.jar"
 python3 - "$work/unsigned.apk" "$work/dex/classes.dex" <<'PY'

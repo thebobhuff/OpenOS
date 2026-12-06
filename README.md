@@ -218,10 +218,21 @@ PowerShell with `wsl -d Ubuntu -- make check`.
 
 ## Wear OS app
 
-The standalone Wear OS app provides a BobOS clock with the watch's live
-battery level and charging status. Tap the dial to open the scrolling
-launcher. The launcher includes a timer with 1-, 5-, and 10-minute presets
-and a stopwatch. The app follows Wear OS display and sleep settings.
+The standalone Wear OS app has a clock, live battery and charging status,
+and a scrolling launcher. Tap the dial to open the launcher. Select **Faces**
+for native versions of the emulator's twelve faces and the BobOS digital face.
+**Weather** uses Open-Meteo with a city picker, a three-day forecast, and
+an optional temperature reading on faces. The timer and stopwatch keep their
+elapsed time when you change screens.
+
+**Connectivity** opens Wear OS settings for Wi-Fi, Bluetooth, NFC, and
+mobile networking, and reads supported NDEF tags when Wear OS exposes NFC
+reader mode. **Diagnostics** displays live readings from exposed
+motion, light, and pressure sensors, and can request a GPS fix with the
+watch owner's permission. **Display** controls BobOS brightness, can load
+a digital clock font by Google Fonts family name, and links to the system
+display settings. Wear OS handles the screen timeout and wrist
+wake. **Updates** shows the installed APK version and links to watch settings.
 
 Build from Linux or Ubuntu WSL using JDK 17, Python 3, Android SDK
 Platform 36, and Android SDK Build-Tools 36.0.0:
@@ -239,6 +250,34 @@ adb shell am start -n io.openos.bobos/.MainActivity
 
 The build keeps its development signing key under `build/wear/`.
 Keep that key to install later development builds over an earlier copy.
+
+### Muse on the watch
+
+The Muse screen provides an animated character, text messages, and hold
+to talk. The development app uses the PC's existing Muse SDK service over
+the paired ADB connection. Pair and start the SDK service as described above,
+then run this in Ubuntu WSL:
+
+```sh
+mkdir -p build/wear
+umask 077
+export BOBOS_WEAR_MUSE_TOKEN_FILE="$PWD/build/wear/muse-token"
+test -s "$BOBOS_WEAR_MUSE_TOKEN_FILE" || openssl rand -hex 32 > "$BOBOS_WEAR_MUSE_TOKEN_FILE"
+sh tools/build-wear.sh
+node tools/serve-wear-muse.mjs
+```
+
+In another terminal with access to the same ADB connection:
+
+```sh
+adb install -r build/wear/BobOS.apk
+adb reverse tcp:4187 tcp:4187
+```
+
+The relay listens on the PC's loopback interface and requires the token
+embedded in this development build. Keep that build and token private.
+Reapply the reverse tunnel after reconnecting ADB. Voice also requires
+the Muse voice service on the PC and microphone permission on the watch.
 
 ## Hardware status
 
