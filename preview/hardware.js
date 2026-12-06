@@ -1,3 +1,5 @@
+import { watch7 } from './watch7.mjs';
+
 const groups = [
   ['Motion', '⌁'], ['Location', '◎'], ['Environment', '☼'], ['Health sensors', '♡'],
   ['Display & input', '▣'], ['Audio & haptics', '◖'], ['Radios', '◉'], ['Power & system', '◫'],
@@ -25,7 +27,7 @@ function reports(data, display, brightness, browser) {
       ['Coordinates', data.gps ? '29.7604° N, 95.3698° W' : '—', 'Simulated', 'Demo position in Houston, TX.'],
       ['Satellites', data.gps ? '8 used' : '0 used', 'Simulated', 'Satellites used to calculate the fix.'],
       ['Altitude', data.gps ? '13 m' : '—', 'Simulated', 'Position height from the location fix.'],
-      ['Constellations', 'GPS, GLONASS, BeiDou, Galileo', 'Watch4 target', 'Supported satellite systems for the target watch family.'],
+      ['Constellations', 'GPS (L1/L5), GLONASS, BeiDou, Galileo', watch7.model, 'Satellite systems listed for the physical watch.'],
     ],
     [
       ['Light sensor', `${data.lux} lx`, 'Simulated', 'Measures ambient light for display adjustment.'],
@@ -33,9 +35,9 @@ function reports(data, display, brightness, browser) {
       ['Temperature sensor', 'No sensor feed', 'Hardware pending', 'The emulator has no readings from the physical watch.'],
     ],
     [
-      ['Optical heart sensor', `${data.heart} bpm`, 'Demo signal', 'The Watch4 PPG sensor measures pulse via reflected light.'],
-      ['Electrical heart sensor', 'Hardware pending', 'Watch4 target', 'Electrodes capture the signal used for ECG.'],
-      ['Impedance sensor', 'Hardware pending', 'Watch4 target', 'The BIA electrodes measure electrical impedance.'],
+      ['Optical heart sensor', `${data.heart} bpm`, 'Demo signal', 'An optical sensor measures pulse via reflected light.'],
+      ['Electrical heart sensor', 'Hardware pending', watch7.model, 'Electrodes capture the signal used for ECG.'],
+      ['Impedance sensor', 'Hardware pending', watch7.model, 'The BIA electrodes measure electrical impedance.'],
     ],
     [
       ['Display state', display?.remaining === 0 ? 'Asleep' : 'On', 'Guest', 'Turns off after 15 seconds without input.'],
@@ -43,7 +45,7 @@ function reports(data, display, brightness, browser) {
       ['OLED color test', data.panel ? 'Color bars active' : 'Ready', 'Emulated display', 'Shows primary and secondary color bands on the round panel.'],
       ['Touch and buttons', `${data.inputs} interactions`, 'Guest', 'Counts navigation and input events received by the guest.'],
       ['Brightness', ['Low', 'Medium', 'High'][brightness] || '—', 'Preview', 'Reports the brightness setting applied to the watch display.'],
-      ['Hall sensor', 'Classic variant only', 'Watch4 target', 'Detects the rotating bezel on the Classic.'],
+      ['Physical panel', watch7.display, watch7.model, 'Native display resolution of the target watch.'],
     ],
     [
       ['Speaker', browser.speaker, 'PC browser', 'Play a test tone through the computer audio output.'],
@@ -54,14 +56,14 @@ function reports(data, display, brightness, browser) {
       ['Wi-Fi', data.wifi ? 'On' : 'Off', 'Simulated', 'Scan for or join a demo network in Connectivity.'],
       ['Bluetooth LE', data.bluetooth ? 'On' : 'Off', 'Guest setting', 'The preview can connect through the PC Bluetooth adapter.'],
       ['NFC', data.nfc ? 'On' : 'Off', 'Guest decoder', 'Reads text and URL records from simulated NDEF taps.'],
-      ['LTE modem', 'LTE variants only', 'Watch4 target', 'Connects LTE models to a carrier network.'],
+      ['LTE modem', 'Hardware pending', watch7.model, 'Provides the physical watch’s mobile network connection.'],
     ],
     [
       ['Battery', `${data.battery}%`, 'Simulated', 'Reports estimated battery charge.'],
       ['Charging', data.charging ? 'Charging' : 'Disconnected', 'Simulated', 'Shows the charging state.'],
       ['Memory', `${data.ram} MiB`, 'Guest', 'Memory available to the running ARM64 Linux kernel.'],
       ['Uptime', `${data.uptime} s`, 'Guest', 'Time since the emulator guest booted.'],
-      ['Processor', 'ARM64 guest', 'Guest', 'The emulator runs ARM64 Linux. The Watch4 target uses Exynos W920.'],
+      ['Processor', 'ARM64 guest', 'Guest', `The physical watch uses ${watch7.processor}.`],
       ['Storage', 'RAM-based', 'Guest', 'The preview uses a RAM disk. Physical storage will need a board driver and partition layout.'],
     ],
   ];

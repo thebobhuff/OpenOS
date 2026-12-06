@@ -6,6 +6,7 @@ import { setupUpdates } from './updates.js';
 import { setupReleaseControls } from './release-controls.js';
 import { setupHardware } from './hardware.js';
 import { setupFonts } from './fonts.js';
+import { normalizeWatchModel, watch7 } from './watch7.mjs';
 
 const elements = Object.fromEntries(
   [...document.querySelectorAll('[id]')].map((element) => [element.id, element]),
@@ -271,22 +272,68 @@ for (const button of buttons) {
 const modelField = elements['install-model'];
 const firmwareField = elements['install-firmware'];
 const installResult = elements['install-result'];
+setText(elements['watch7-target'], `${watch7.name} · ${watch7.model} · ${watch7.processor} · ${watch7.display}`);
 elements['install-preflight'].addEventListener('submit', (event) => {
   event.preventDefault();
-  const code = modelField.value.toUpperCase().trim().replace(/^SM-?/, '');
+  const model = normalizeWatchModel(modelField.value);
   const build = firmwareField.value.trim();
-  if (!/^[A-Z]\d{3}[A-Z0-9]*$/.test(code)) {
+  if (!model) {
     setText(installResult, 'Enter the model number from About watch, for example SM-L315U.');
     return;
   }
-  const name = /^L315U(?:Z[A-Z0-9]+)?$/.test(code) ?
-    'Galaxy Watch7 LTE, 44 mm (U.S.)' : `SM-${code}`;
+  const name = model === watch7.model ? watch7.name : model;
   setText(installResult, `${name}${build ? ` · Build ${build}` : ''}. No BobOS hardware image is available for this model.`);
 });
 
 for (const field of [modelField, firmwareField]) {
   field.addEventListener('input', () => setText(installResult, ''));
 }
+
+const probeButton = elements['watch-probe'];
+const probeStatus = elements['watch-probe-status'];
+const probeDetails = elements['watch-probe-details'];
+probeButton.addEventListener('click', async () => {
+  probeButton.disabled = true;
+  probeDetails.hidden = true;
+  setText(probeStatus, 'Reading the watch…');
+  const warnings = {
+    'connect-watch': 'No connected watch. Pair over Wi-Fi and confirm it appears in adb devices.',
+    'multiple-devices': 'More than one ADB device is connected. Leave only the watch connected and try again.',
+    'model-mismatch': `The connected device is a different model. This probe targets ${watch7.model}.`,
+    'adb-unavailable': 'ADB is missing from the emulator host. Install it in the same environment that runs the emulator.',
+    'probe-failed': 'ADB could not read the watch. Check the wireless debugging connection and try again.',
+  };
+  try {
+    const response = await fetch('/watch/probe', { method: 'POST', headers });
+    if (!response.ok) throw new Error();
+    const report = await response.json();
+    if (report.status !== 'detected') {
+      setText(probeStatus, warnings[report.status] || warnings['probe-failed']);
+      return;
+    }
+    modelField.value = report.model;
+    firmwareField.value = report.build || '';
+    setText(installResult, '');
+    const readings = [
+      ['Firmware build', report.build], ['Device', report.device], ['Board', report.platform],
+      ['CPU ABI', report.abi], ['Android API', report.api], ['Bootloader', report.bootloader],
+      ['Verified Boot', report.verifiedBoot],
+    ];
+    probeDetails.replaceChildren(...readings.flatMap(([label, value]) => {
+      const term = document.createElement('dt');
+      const reading = document.createElement('dd');
+      term.textContent = label;
+      reading.textContent = value || 'Unavailable';
+      return [term, reading];
+    }));
+    probeDetails.hidden = false;
+    setText(probeStatus, `${watch7.model} detected in Wear OS.`);
+  } catch {
+    setText(probeStatus, warnings['probe-failed']);
+  } finally {
+    probeButton.disabled = false;
+  }
+});
 
 elements['preview-boot'].onclick = () => {
   elements['boot-splash'].hidden = false;

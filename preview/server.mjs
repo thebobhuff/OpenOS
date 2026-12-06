@@ -8,6 +8,7 @@ import { saveWeather, searchWeather, weatherForecast, weatherSettings } from './
 import { bootUpdate, checkUpdate, confirmUpdate, failUpdate, readPublisherKey, rollbackUpdate, selectUpdateChannel,
   serveRelease, stageUpdate, trustUpdateKey, updateStatus } from './updates.mjs';
 import { closeSharing, operatorStatus, publishFromPreview, startSharing, stopSharing } from './release-operator.mjs';
+import { probeWatch } from './watch-probe.mjs';
 
 const root = new URL('../', import.meta.url);
 const port = Number(process.env.GALAXY_PREVIEW_PORT || 4174);
@@ -30,6 +31,7 @@ const pages = new Map([
   ['/fonts/space-grotesk.woff2', ['preview/fonts/space-grotesk.woff2', 'font/woff2']],
   ['/fonts/ibm-plex-mono-400.woff2', ['preview/fonts/ibm-plex-mono-400.woff2', 'font/woff2']],
   ['/hardware.js', ['preview/hardware.js', 'text/javascript; charset=utf-8']],
+  ['/watch7.mjs', ['preview/watch7.mjs', 'text/javascript; charset=utf-8']],
 ]);
 const preference = new URL('.watch-face', root);
 const preferenceTemporary = new URL('.watch-face.tmp', root);
@@ -403,6 +405,16 @@ const server = createServer((request, response) => {
     return;
   }
   response.setHeader('Cache-Control', 'no-store');
+  if (request.method === 'POST' && request.url === '/watch/probe') {
+    if (request.headers['x-galaxy-preview'] !== '1') {
+      response.writeHead(403).end();
+      return;
+    }
+    void probeWatch().then((result) => response
+      .writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
+      .end(JSON.stringify(result)));
+    return;
+  }
   if (request.url.startsWith('/release/')) {
     void serveRelease(request, response);
     return;

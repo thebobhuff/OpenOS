@@ -241,18 +241,22 @@
         <h2 id="install-title">Install BobOS</h2>
         <button class="restart" data-action="open-installer" type="button" disabled>Open emulator installer</button>
         <p>In Updates, build or select a signed release, check it, then choose <strong>Install &amp; restart</strong>. A failed trial boot restores the prior build. Use <strong>Roll back</strong> to restore it manually.</p>
-        <details class="release-group">
+        <details class="release-group" id="watch7-tools">
           <summary>Physical watch preflight</summary>
-          <p>On the watch, open <strong>Settings → About watch</strong> for the model number and <strong>Software information</strong> for the build number.</p>
+          <p id="watch7-target"></p>
+          <button class="restart" id="watch-probe" type="button">Read connected watch</button>
+          <p>Connect the watch to this PC using <a href="https://developer.android.com/training/wearables/get-started/debugging#connect-over-wi-fi">Wear OS wireless debugging</a>, then read its build and bootloader state.</p>
+          <p id="watch-probe-status" role="status"></p>
+          <dl id="watch-probe-details" class="watch-probe-details" hidden></dl>
           <form class="release-form" id="install-preflight">
             <label for="install-model">Model number</label>
-            <input id="install-model" maxlength="24" placeholder="SM-L315U" required>
+            <input id="install-model" maxlength="24" value="SM-L315U" required>
             <label for="install-firmware">Installed build number (optional)</label>
             <input id="install-firmware" maxlength="64" spellcheck="false">
             <button class="restart" type="submit">Check compatibility</button>
           </form>
           <p id="install-result" role="status"></p>
-          <p><strong>Physical flash unavailable.</strong> Current releases target QEMU. A physical install needs a compatible image, a verified bootloader install method, and a tested stock recovery path for the exact model and firmware.</p>
+          <p><strong>Port in development.</strong> A physical install needs an SM-L315U image, a verified boot method, and a tested stock recovery path.</p>
         </details>
       </section>
       <section class="radio-details" aria-labelledby="wrist-controls-title">

@@ -73,14 +73,14 @@ To serve the channel over a local network, run
 reachable over Wi-Fi. Run the receiving preview with
 `GALAXY_UPDATE_URL=http://LOCAL_IP:4175/release/`. Preview defaults to the
 loopback release channel. This release target boots QEMU. The physical
-Watch4 will need a native network client, a compatible image, and recovery
+Watch7 will need a native network client, a compatible image, and recovery
 support before it can install updates.
 
 ### BobOS startup
 
 Use **Preview BobOS startup** to see the startup animation without restarting.
 The same animation appears as the emulator boots and restarts for updates.
-On the Watch4, the BobOS splash can run once our OS starts. The earliest
+On the Watch7, the BobOS splash can run once our OS starts. The earliest
 Samsung splash may be drawn before BobOS runs and depends on the boot chain.
 
 ### Display and hardware diagnostics
@@ -99,7 +99,7 @@ Open **Menu → Diagnostics** to inspect motion, GNSS, environment, health,
 display and input, audio and haptics, radios, and power and system. Expand
 an item in the sidebar for readings and each component's function. Source
 labels distinguish guest telemetry, the PC browser, simulated samples, and
-hardware awaiting the Watch4 port.
+hardware awaiting the Watch7 port.
 
 ### Connectivity
 
@@ -121,7 +121,7 @@ Open **Menu → Connectivity** to find Bluetooth LE, NFC, and Wi-Fi. All start o
   decoder. The decoder supports single short well-known UTF-8 Text records
   and URI records using uncompressed, HTTP(S), telephone, or mail prefixes.
   The watch displays decoded text and URLs. The emulator does not use a PC
-  NFC reader, and neither radio uses Galaxy Watch4 hardware yet.
+  NFC reader. Physical Watch7 radio support is pending.
 
 ### Muse
 
@@ -223,17 +223,37 @@ board. Keep these files in the emulator. The standalone terminal and the
 browser preview both communicate with the guest through its virtual serial
 port. The browser renders the round face and sends key presses to the guest.
 
-Use **Install BobOS → Physical watch preflight** to check the target. Samsung's
-[SM-L315U is a U.S. Galaxy Watch7 LTE, 44 mm](https://www.samsung.com/us/business/watches/galaxy-watch7/buy/galaxy-watch7-44mm-silver-lte-sku-sm-l315uzsaxaa?modelCode=SM-L315UZSAXAA&quantity=1).
-No physical Galaxy Watch target is available. Before a hardware install,
-the project needs a kernel and device tree for the exact variant, a verified
-bootloader install method for its firmware, and a tested path back to stock.
-The first hardware milestone is a visible clock that responds to a watch
-button.
+The hardware port targets Samsung's [SM-L315U Galaxy Watch7 LTE, 44 mm (U.S.)](https://www.samsung.com/us/business/watches/galaxy-watch7/buy/galaxy-watch7-44mm-silver-lte-sku-sm-l315uzsaxaa?modelCode=SM-L315UZSAXAA&quantity=1).
+It uses an Exynos W1000 and a [480 × 480 AMOLED display](https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_3Q_Interim_Report.pdf#page=179).
+
+### Read the watch over Wi-Fi
+
+Install ADB in the environment that runs the preview server. On Ubuntu,
+run `sudo apt-get install adb`, or set `BOBOS_ADB` to the absolute path
+of an existing executable. Use the same ADB installation for the pairing,
+connection, and probe.
+
+1. Put the PC and watch on the same network and open **Wireless debugging**
+   in the watch's developer options. Follow [Google's Wear OS Wi-Fi debugging guide](https://developer.android.com/training/wearables/get-started/debugging#connect-over-wi-fi).
+2. Run `adb pair WATCH_IP:PAIR_PORT` on the PC and enter the pairing code
+   at the terminal prompt. Run `adb connect WATCH_IP:DEBUG_PORT` with the
+   address and debugging port on the main Wireless debugging screen.
+3. In the preview, open **Install BobOS → Physical watch preflight**
+   and choose **Read connected watch**.
+
+The probe queries the model, firmware build, Android device and platform
+names, ABI, API level, and bootloader properties. It sends no firmware to
+the watch and does not reboot it. The other preflight option accepts the
+build number from **Settings → About watch → Software information**.
+
+A hardware install still needs a kernel and device tree for this exact
+variant, a verified boot method for its firmware, and a tested stock
+recovery path. The first hardware milestone is a visible clock that
+responds to a watch button.
 
 - [Alpine ARM64 virtual kernel](https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/aarch64/netboot/)
 - [QEMU ARM virtual board](https://www.qemu.org/docs/master/system/arm/virt.html)
-- [Galaxy Watch4 hardware and reboot menu](https://wiki.asteroidos.org/index.php/GW4)
+- [Samsung Open Source Release Center](https://opensource.samsung.com/)
 
 ## License
 
