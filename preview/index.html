@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>BobOS Watch Emulator</title>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/preview.css">
+  <link rel="stylesheet" href="/faces.css">
+  <link rel="stylesheet" href="/boot.css">
+  <script type="module" src="/preview.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="identity">
+      <span class="mark" aria-hidden="true"></span>
+      <div><h1>Bob<span>OS</span></h1><p>ARM64 emulator</p></div>
+    </div>
+    <div class="status" id="status" role="status" data-phase="booting">Starting guest</div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Virtual Galaxy Watch">
+      <div class="watch">
+        <div class="strap strap-top" aria-hidden="true"></div>
+        <div class="strap strap-bottom" aria-hidden="true"></div>
+        <button class="side-button side-top" id="upper-button" data-watch-action="menu" aria-label="Open menu" title="Menu (M)" disabled></button>
+        <button class="side-button side-bottom" id="lower-button" data-watch-action="back" aria-label="Go back" title="Back (B)" disabled></button>
+        <div class="case">
+          <div class="screen" id="watch-screen" data-brightness="2">
+            <div class="ticks" aria-hidden="true"></div>
+            <div id="sleep-panel" class="sleep-panel" role="img" aria-label="Watch display asleep" aria-hidden="true" hidden></div>
+            <div id="clock" class="clock-screen" data-screen hidden>
+              <div id="current-face" class="face-dial" role="img" aria-label="Watch face"></div>
+              <span class="face-battery" id="face-battery" role="img" hidden><span class="face-battery-cell" aria-hidden="true"></span><span id="face-battery-percent" aria-hidden="true"></span><span class="face-battery-bolt" aria-hidden="true">ϟ</span></span>
+              <span class="face-weather" id="face-weather" role="img" hidden><span id="face-weather-icon" aria-hidden="true"></span><span id="face-weather-temp"></span></span>
+            </div>
+            <div id="menu" class="menu-screen" data-screen hidden>
+              <div class="app-grid" id="app-grid" role="region" aria-label="Watch apps" tabindex="0">
+                <button data-watch-action="choice-1" data-initial-focus><span class="app-icon clock-icon" aria-hidden="true">◷</span>Clock</button>
+                <button data-watch-action="choice-2"><span class="app-icon timer-icon" aria-hidden="true">◴</span>Timer</button>
+                <button data-watch-action="choice-3"><span class="app-icon stopwatch-icon" aria-hidden="true">⏱</span>Stopwatch</button>
+                <button data-watch-action="choice-6"><span class="app-icon faces-icon" aria-hidden="true">◉</span>Faces</button>
+                <button data-watch-action="choice-4"><span class="app-icon display-icon" aria-hidden="true">☼</span>Display</button>
+                <button data-watch-action="choice-5"><span class="app-icon system-icon" aria-hidden="true">ⓘ</span>System</button>
+                <button data-watch-action="choice-7"><span class="app-icon connectivity-icon" aria-hidden="true">⌁</span>Connectivity</button>
+                <button data-watch-action="choice-8"><span class="app-icon muse-icon" aria-hidden="true">◌</span>Muse</button>
+                <button data-watch-action="choice-9"><span class="app-icon weather-icon" aria-hidden="true">☀</span>Weather</button>
+                <button data-watch-action="choice-10"><span class="app-icon updates-icon" aria-hidden="true">↻</span>Updates</button>
+                <button data-watch-action="choice-11"><span class="app-icon hardware-icon" aria-hidden="true">▤</span>Diagnostics</button>
+              </div>
+            </div>
+            <div id="faces" class="menu-screen" data-screen hidden>
+              <div class="face-gallery" id="face-gallery" role="region" aria-label="Watch faces" tabindex="0"></div>
+            </div>
+            <div id="timer" class="face-content app-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to menu">‹</button><h2>Timer</h2>
+              </div>
+              <p id="timer-value" class="duration">01:00</p>
+              <p id="timer-status" class="timing-status" role="status">Ready</p>
+              <div class="segments" role="group" aria-label="Timer duration">
+                <button data-watch-action="choice-1" aria-pressed="true">1 min</button>
+                <button data-watch-action="choice-2" aria-pressed="false">5 min</button>
+                <button data-watch-action="choice-3" aria-pressed="false">10 min</button>
+              </div>
+              <div class="timing-actions">
+                <button class="face-action primary" id="timer-toggle" data-watch-action="toggle-timing">Start</button>
+                <button class="face-action" data-watch-action="reset-timing">Reset</button>
+              </div>
+            </div>
+            <div id="stopwatch" class="face-content app-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to menu">‹</button><h2>Stopwatch</h2>
+              </div>
+              <p class="duration"><span id="stopwatch-value">00:00</span><span id="stopwatch-tenth">.0</span></p>
+              <div class="timing-actions">
+                <button class="face-action primary" id="stopwatch-toggle" data-watch-action="toggle-timing">Start</button>
+                <button class="face-action" data-watch-action="reset-timing">Reset</button>
+              </div>
+            </div>
+            <div id="display" class="face-content app-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to menu">‹</button><h2>Display</h2>
+              </div>
+              <div class="setting">
+                <p>Brightness</p>
+                <div class="segments" role="group" aria-label="Brightness">
+                  <button data-watch-action="choice-1" aria-pressed="false">Low</button>
+                  <button data-watch-action="choice-2" aria-pressed="false">Medium</button>
+                  <button data-watch-action="choice-3" aria-pressed="true">High</button>
+                </div>
+              </div>
+              <div class="setting">
+                <p>Clock format</p>
+                <button class="face-action" id="clock-format" data-watch-action="clock-format">24-hour</button>
+              </div>
+              <button class="face-action" id="wrist-wake" data-watch-action="wrist-wake" role="switch" aria-checked="true" aria-label="Wake on wrist raise">Wrist wake on</button>
+            </div>
+            <div id="system" class="face-content app-screen" data-screen hidden>
+              <h2>System</h2>
+              <dl class="system-data">
+                <div><dt>Kernel</dt><dd id="kernel"></dd></div>
+                <div><dt>Architecture</dt><dd id="architecture"></dd></div>
+                <div><dt>Uptime</dt><dd id="uptime"></dd></div>
+              </dl>
+              <button class="face-action" data-watch-action="back" data-initial-focus><span aria-hidden="true">←</span> Back</button>
+            </div>
+            <div id="connectivity" class="face-content app-screen radio-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" aria-label="Back to menu">‹</button><h2>Connectivity</h2>
+              </div>
+              <div class="radio-list">
+                <button data-watch-action="choice-1" data-initial-focus><span>Bluetooth LE</span><span id="menu-ble">Off</span></button>
+                <button data-watch-action="choice-2"><span>NFC</span><span id="menu-nfc">Off</span></button>
+                <button data-watch-action="choice-3"><span>Wi-Fi</span><span id="menu-wifi">Off</span></button>
+              </div>
+            </div>
+            <div id="bluetooth" class="face-content app-screen radio-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to connectivity">‹</button><h2>Bluetooth LE</h2>
+              </div>
+              <button class="radio-switch" data-watch-action="toggle-radio" role="switch" aria-label="Bluetooth LE" aria-checked="false"><span id="ble-power">Off</span><i aria-hidden="true"></i></button>
+              <p id="ble-status" class="radio-status" role="status">Bluetooth off</p>
+              <div class="radio-actions">
+                <button class="face-action" id="ble-host" type="button" disabled>Connect PC device</button>
+                <button class="face-action" id="ble-demo" data-watch-action="simulate-ble">Simulate link</button>
+              </div>
+            </div>
+            <div id="nfc" class="face-content app-screen radio-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to connectivity">‹</button><h2>NFC</h2>
+              </div>
+              <button class="radio-switch" data-watch-action="toggle-radio" role="switch" aria-label="NFC" aria-checked="false"><span id="nfc-power">Off</span><i aria-hidden="true"></i></button>
+              <p id="nfc-status" class="radio-status" role="status">NFC off</p>
+              <p id="nfc-value" class="tag-value" hidden></p>
+              <div class="radio-actions nfc-actions" aria-label="Simulated NFC taps">
+                <button class="face-action" data-watch-action="choice-1">Text tag</button>
+                <button class="face-action" data-watch-action="choice-2">URL tag</button>
+              </div>
+            </div>
+            <div id="wifi" class="face-content app-screen radio-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to connectivity">‹</button><h2>Wi-Fi</h2>
+              </div>
+              <div class="wifi-actions">
+                <button class="radio-switch" data-watch-action="toggle-radio" role="switch" aria-label="Wi-Fi" aria-checked="false"><span id="wifi-power">Off</span><i aria-hidden="true"></i></button>
+                <button class="face-action" data-watch-action="wifi-scan">Scan</button>
+              </div>
+              <p id="wifi-status" class="radio-status" role="status">Wi-Fi off</p>
+              <div class="radio-list wifi-list" id="wifi-list" hidden>
+                <button data-watch-action="choice-1"><span></span><span aria-hidden="true">▂▄▆</span></button>
+                <button data-watch-action="choice-2"><span></span><span aria-hidden="true">▂▄</span></button>
+                <button data-watch-action="choice-3"><span></span><span aria-hidden="true">▂</span></button>
+              </div>
+              <button class="face-action" id="wifi-disconnect" data-watch-action="wifi-disconnect" hidden>Disconnect</button>
+              <p class="wifi-simulated">Simulated Wi-Fi</p>
+            </div>
+            <div id="muse" class="face-content app-screen muse-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to menu">‹</button><h2>Muse</h2>
+              </div>
+              <div class="muse-avatar" aria-hidden="true">
+                <div class="muse-orbit"></div>
+                <div class="muse-bot">
+                  <span class="muse-antenna"></span>
+                  <span class="muse-visor"><i></i><i></i><b></b></span>
+                </div>
+              </div>
+              <p id="muse-status" class="muse-status" role="status">Checking SDK…</p>
+              <p id="muse-reply" class="muse-reply" tabindex="0" hidden></p>
+              <button class="face-action primary muse-talk" id="muse-talk" type="button" aria-pressed="false">Hold to talk</button>
+            </div>
+            <div id="weather" class="face-content app-screen weather-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to menu">‹</button><h2>Weather</h2>
+              </div>
+              <p id="weather-city" class="weather-city"></p>
+              <div class="weather-reading" id="weather-reading" hidden>
+                <span id="weather-icon" aria-hidden="true"></span><strong id="weather-temp"></strong>
+              </div>
+              <p id="weather-condition" class="weather-condition" role="status">Loading weather…</p>
+              <p id="weather-range" class="weather-range"></p>
+              <button id="weather-on-face" class="face-action" role="switch" type="button" aria-checked="false">Show on faces</button>
+            </div>
+            <div id="updates" class="face-content app-screen updates-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to menu">‹</button><h2>Updates</h2>
+              </div>
+              <p id="update-version" class="update-version"></p>
+              <p id="update-result" class="radio-status" role="status"></p>
+              <div class="radio-actions">
+                <button class="face-action" id="update-check" type="button" data-initial-focus>Check for updates</button>
+                <button class="face-action primary" id="update-install" type="button" hidden>Install &amp; restart</button>
+                <button class="face-action" id="update-rollback" type="button" hidden>Roll back</button>
+              </div>
+            </div>
+            <div id="hardware" class="face-content app-screen hardware-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" aria-label="Back to menu">‹</button><h2>Diagnostics</h2>
+              </div>
+              <div id="hardware-groups" class="hardware-groups" role="region" aria-label="Hardware groups" tabindex="0"></div>
+            </div>
+            <div id="hardware-detail" class="face-content app-screen hardware-screen" data-screen hidden>
+              <div class="app-header">
+                <button class="face-back" data-watch-action="back" data-initial-focus aria-label="Back to diagnostics">‹</button><h2 id="hardware-title">Hardware</h2>
+              </div>
+              <dl id="hardware-sample" class="hardware-sample"></dl>
+              <button class="face-action" id="hardware-test" data-watch-action="hardware-test" hidden>Run sample test</button>
+            </div>
+            <div id="hardware-panel-test" class="hardware-panel-test" hidden aria-label="Display color test">
+              <button class="face-action" data-watch-action="hardware-test">End display test</button>
+            </div>
+            <div id="idle" class="face-content idle">
+              <span class="mark" aria-hidden="true"></span>
+              <p id="idle-text">Starting BobOS</p>
+            </div>
+            <div id="boot-splash" class="boot-splash" role="img" aria-label="BobOS startup animation">
+              <span class="boot-orbit" aria-hidden="true"></span>
+              <span class="boot-trace" aria-hidden="true"></span>
+              <span class="boot-wordmark" aria-hidden="true">Bob<span>OS</span></span>
+              <span class="boot-pips" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="tools" aria-labelledby="controls">
+      <h2 id="controls">Controls</h2>
+      <div class="control-list">
+        <button data-action="menu" disabled><span>Menu</span><kbd>M</kbd></button>
+        <button data-action="faces" disabled><span>Watch faces</span><kbd>V</kbd></button>
+        <button data-action="back" disabled><span>Back</span><kbd>B</kbd></button>
+        <button data-action="power" disabled><span id="power-label">Power off</span><kbd>Q</kbd></button>
+      </div>
+      <button class="restart" data-action="restart"><span aria-hidden="true">↻</span> Restart guest</button>
+      <button class="restart boot-preview" id="preview-boot" type="button">Preview BobOS startup</button>
+      <section class="radio-details" aria-labelledby="install-title">
+        <h2 id="install-title">Install BobOS</h2>
+        <button class="restart" data-action="open-installer" type="button" disabled>Open emulator installer</button>
+        <p>In Updates, build or select a signed release, check it, then choose <strong>Install &amp; restart</strong>. A failed trial boot restores the prior build. Use <strong>Roll back</strong> to restore it manually.</p>
+        <details class="release-group">
+          <summary>Physical watch preflight</summary>
+          <p>On the watch, open <strong>Settings → About watch</strong> for the model number and <strong>Software information</strong> for the build number.</p>
+          <form class="release-form" id="install-preflight">
+            <label for="install-model">Model number</label>
+            <input id="install-model" maxlength="24" placeholder="SM-L315U" required>
+            <label for="install-firmware">Installed build number (optional)</label>
+            <input id="install-firmware" maxlength="64" spellcheck="false">
+            <button class="restart" type="submit">Check compatibility</button>
+          </form>
+          <p id="install-result" role="status"></p>
+          <p><strong>Physical flash unavailable.</strong> Current releases target QEMU. A physical install needs a compatible image, a verified bootloader install method, and a tested stock recovery path for the exact model and firmware.</p>
+        </details>
+      </section>
+      <section class="radio-details" aria-labelledby="wrist-controls-title">
+        <h2 id="wrist-controls-title">Display &amp; motion</h2>
+        <p id="display-life">Starting guest…</p>
+        <div class="wrist-actions">
+          <button class="face-action" data-action="raise-wrist">Raise wrist</button>
+          <button class="face-action" data-action="jostle-wrist">Jostle</button>
+        </div>
+      </section>
+      <section class="radio-details" id="type-controls" aria-labelledby="type-controls-title" hidden>
+        <h2 id="type-controls-title">Typeface</h2>
+        <form id="type-form" class="release-form">
+          <label for="type-preset">Interface font</label>
+          <select id="type-preset">
+            <option value="default">BobOS default</option>
+            <option value="Space Grotesk">Space Grotesk</option>
+            <option value="Barlow Condensed">Barlow Condensed</option>
+            <option value="IBM Plex Mono">IBM Plex Mono</option>
+            <option value="system">System font</option>
+            <option value="custom">Other Google Font…</option>
+          </select>
+          <label id="type-family-label" for="type-family" hidden>Google Fonts family</label>
+          <input id="type-family" type="text" maxlength="64" placeholder="e.g. Orbitron" hidden>
+          <button class="restart" id="type-apply" type="submit" hidden>Apply font</button>
+        </form>
+        <p id="type-result" role="status"></p>
+      </section>
+      <p class="reload-note"><span aria-hidden="true"></span> Restarts when OS source changes</p>
+      <section class="radio-details" id="ble-details" aria-labelledby="ble-details-title" hidden>
+        <h2 id="ble-details-title">PC Bluetooth</h2>
+        <p id="ble-host-status" role="status"></p>
+      </section>
+      <section class="radio-details" id="nfc-details" aria-labelledby="nfc-details-title" hidden>
+        <h2 id="nfc-details-title">Simulated NFC tap</h2>
+        <button class="restart" id="nfc-import" type="button">Import NDEF file</button>
+        <input id="nfc-file" type="file" accept=".ndef,application/octet-stream" hidden>
+        <p id="nfc-import-result" role="status"></p>
+      </section>
+      <section class="radio-details" id="muse-details" aria-labelledby="muse-details-title" hidden>
+        <h2 id="muse-details-title">Muse SDK</h2>
+        <p id="muse-detail"></p>
+        <button class="restart" id="muse-refresh" type="button">Check connection</button>
+        <form id="muse-form">
+          <textarea id="muse-message" aria-label="Message to Muse" placeholder="Type a message…" rows="2" maxlength="280" required></textarea>
+          <button class="face-action" id="muse-send" type="submit" disabled>Send text</button>
+        </form>
+      </section>
+      <section class="radio-details" id="weather-details" aria-labelledby="weather-details-title" hidden>
+        <h2 id="weather-details-title">Weather settings</h2>
+        <form id="weather-search">
+          <label for="weather-query">City</label>
+          <input id="weather-query" type="search" autocomplete="off" minlength="2" maxlength="80" placeholder="City or postal code" required>
+          <button type="submit" class="face-action">Find city</button>
+        </form>
+        <div id="weather-places" class="weather-places"></div>
+        <p id="weather-error" role="status"></p>
+        <div class="segments" role="group" aria-label="Temperature units">
+          <button id="weather-f" type="button" aria-pressed="true">°F</button>
+          <button id="weather-c" type="button" aria-pressed="false">°C</button>
+        </div>
+        <div id="weather-days" class="weather-days"></div>
+        <p id="weather-update"></p>
+        <p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo</a></p>
+      </section>
+      <section class="radio-details" id="release-controls" aria-labelledby="release-controls-title" hidden>
+        <h2 id="release-controls-title">Release tools</h2>
+        <p id="release-summary">Loading release tools…</p>
+        <form id="release-form" class="release-form">
+          <label for="release-number">Release number</label>
+          <input id="release-number" type="number" min="1" step="1" required>
+          <button class="restart" type="submit">Build &amp; publish</button>
+        </form>
+        <details class="release-group" open>
+          <summary>Wi-Fi sharing</summary>
+          <form id="release-share" class="release-form">
+            <label for="release-adapter">Network adapter</label>
+            <select id="release-adapter"></select>
+            <label for="release-port">Port</label>
+            <input id="release-port" type="number" min="1024" max="65535" value="4175" required>
+            <button class="restart" id="release-start" type="submit">Start sharing</button>
+          </form>
+          <input id="release-url" aria-label="Shared release address" readonly hidden>
+          <button class="restart" id="release-copy" type="button" hidden>Copy address</button>
+          <button class="restart" id="release-stop" type="button" hidden>Stop sharing</button>
+        </details>
+        <details class="release-group">
+          <summary>Receiving channel</summary>
+          <form id="release-channel-form" class="release-form">
+            <label for="release-channel">Release address</label>
+            <input id="release-channel" type="url" placeholder="http://192.168.1.10:4175/release/" required>
+            <button class="restart" type="submit">Use this channel</button>
+          </form>
+          <button class="restart" id="release-local" type="button">Use local publisher</button>
+        </details>
+        <details class="release-group">
+          <summary>Signing keys</summary>
+          <p id="release-publisher-fingerprint"></p>
+          <p id="release-receiver-fingerprint"></p>
+          <a id="release-public-key" href="/updates/operator/public-key" download>Download public key</a>
+          <input id="release-key-file" type="file" accept=".pem,application/x-pem-file" hidden>
+          <button class="restart" id="release-trust" type="button">Trust a public key</button>
+          <button class="restart" id="release-reset-key" type="button">Trust local publisher</button>
+        </details>
+        <p id="release-feedback" role="status"></p>
+      </section>
+      <section class="radio-details" id="hardware-tools" aria-labelledby="hardware-tools-title" hidden>
+        <h2 id="hardware-tools-title">Hardware readings</h2>
+        <div id="hardware-inventory"></div>
+        <div id="hardware-audio-tests" class="hardware-audio-tests" hidden>
+          <button class="face-action" id="hardware-sound" type="button">Play tone</button>
+          <button class="face-action" id="hardware-mic" type="button">Test microphone</button>
+          <button class="face-action" id="hardware-haptic" type="button">Test haptics</button>
+          <p id="hardware-audio-result" role="status"></p>
+        </div>
+      </section>
+      <details id="diagnostics" hidden>
+        <summary>Guest error</summary>
+        <pre id="log"></pre>
+      </details>
+    </aside>
+  </main>
+</body>
+</html>

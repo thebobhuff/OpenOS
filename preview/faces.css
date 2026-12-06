@@ -1,0 +1,642 @@
+.clock-screen {
+  position: absolute;
+  inset: 4px;
+  overflow: hidden;
+  border-radius: 50%;
+  isolation: isolate;
+}
+.face-dial {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  container-type: inline-size;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.face-battery {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  padding: .2em .5em;
+  border-radius: 1em;
+  background: #091416ed;
+  color: var(--accent);
+  font: 650 clamp(9px, 3.3cqi, 12px)/1.2 var(--mono-font);
+  white-space: nowrap;
+}
+.face-battery[data-charging="true"] { color: var(--yellow); }
+.face-battery:not([data-charging="true"]) .face-battery-bolt { display: none; }
+.face-battery-cell {
+  position: relative;
+  width: 1.3em;
+  height: .68em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 1px;
+  box-sizing: content-box;
+  background: linear-gradient(currentColor, currentColor) left center / var(--charge) .56em no-repeat;
+  background-origin: content-box;
+}
+.face-battery-cell::after {
+  content: '';
+  position: absolute;
+  inset: 24% auto 24% 100%;
+  width: 2px;
+  background: currentColor;
+}
+.clock-screen:has(.face-battery:not([hidden])) .caliber-marker.north { top: 16%; }
+.face-weather {
+  position: absolute;
+  bottom: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: .35em;
+  align-items: center;
+  padding: .18em .55em;
+  border-radius: 1em;
+  color: #e6f6ef;
+  background: #101d1de8;
+  border: 1px solid #94b9aa75;
+  font-size: clamp(9px, 4.3cqi, 14px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#face-weather-icon { color: #f2d99e; }
+.clock-screen[data-weather="on"][data-face="observatory"] .dial-number.south,
+.clock-screen[data-weather="on"][data-face="caliber"] .caliber-marker.south { top: 72%; bottom: auto; }
+.clock-screen[data-weather="on"][data-face="regulator"] .face-weather { bottom: auto; top: 42%; left: 74%; }
+.clock-screen[data-weather="on"][data-face="starraid"] .star-player { bottom: 24%; }
+.clock-screen[data-weather="on"][data-face="paper"] .face-weather,
+.clock-screen[data-weather="on"][data-face="regulator"] .face-weather { color: #222e28; background: #f5ebd5; border-color: #8a8e75; }
+.clock-screen[data-weather="on"][data-face="paper"] #face-weather-icon,
+.clock-screen[data-weather="on"][data-face="regulator"] #face-weather-icon { color: #515534; }
+.clock-screen[data-weather="on"][data-face="pipboy"] .face-weather { color: #a7fb79; border-color: #68ad4e9e; background: #102819; }
+
+.dial-scale {
+  position: absolute;
+  inset: 4.5%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--tick-color) 0 .75deg, transparent .75deg 6deg);
+  mask-image: radial-gradient(farthest-side, transparent 95%, #000 95%);
+}
+.dial-zone {
+  display: block;
+  font-size: 4cqi;
+  font-weight: 650;
+  letter-spacing: .2em;
+}
+.dial-date {
+  display: block;
+  margin-top: 4cqi;
+  font-size: 4.8cqi;
+}
+
+.face-dial[data-face="meridian"] {
+  --tick-color: #62f4ffac;
+  background: radial-gradient(ellipse at 50% 32%, #16303c, #080f16 72%);
+  color: var(--yellow);
+}
+.meridian-type, .relay-type, .paper-type {
+  display: block;
+  position: absolute;
+  inset-inline: 10%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.meridian-type .dial-zone, .meridian-time small { color: var(--accent); }
+.meridian-time {
+  display: block;
+  margin-top: 3cqi;
+  font-size: 20cqi;
+  font-weight: 650;
+  line-height: .98;
+  letter-spacing: -.07em;
+}
+.meridian-time small { margin-left: 2cqi; font-size: .32em; letter-spacing: 0; }
+.meridian-type .dial-date { color: #bdccc6; }
+
+.face-dial[data-face="observatory"] {
+  --tick-color: #d7b782b3;
+  color: #f2d8ae;
+  background: radial-gradient(circle at 45% 36%, #263f51, #111e2c 61%, #0c1721 85%);
+  box-shadow: inset 0 0 0 1px #a18c69, inset 0 0 0 2cqi #111b24;
+}
+.dial-number {
+  position: absolute;
+  font: 600 8cqi/1 Georgia, serif;
+  transform: translate(-50%, -50%);
+}
+.dial-number.north { top: 17%; left: 50%; }
+.dial-number.east { top: 50%; left: 83%; }
+.dial-number.south { top: 83%; left: 50%; }
+.dial-number.west { top: 50%; left: 17%; }
+.observatory-date {
+  position: absolute;
+  top: 31%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1cqi 2cqi;
+  border: 1px solid #d7b78265;
+  color: #fae3c0;
+  font-size: 3.2cqi;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+.hand {
+  display: block;
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: var(--hand-width);
+  height: var(--hand-length);
+  margin-left: calc(var(--hand-width) / -2);
+  border-radius: 50% 50% 20% 20%;
+  transform-origin: 50% 100%;
+  transform: rotate(var(--hand-angle, 0deg));
+  box-shadow: 0 1px 3px #0008;
+}
+.hour-hand {
+  --hand-width: 2.5%;
+  --hand-length: 23%;
+  --hand-angle: var(--hour-angle);
+  background: #eac99a;
+}
+.minute-hand {
+  --hand-width: 1.65%;
+  --hand-length: 34%;
+  --hand-angle: var(--minute-angle);
+  background: #fff0d4;
+}
+.second-hand {
+  --hand-width: .8%;
+  --hand-length: 38%;
+  --hand-angle: var(--second-angle);
+  background: #f49e78;
+}
+.pinion {
+  position: absolute;
+  width: 4cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  background: #f3c489;
+  box-shadow: 0 0 0 .8cqi #172734;
+}
+
+.face-dial[data-face="relay"] {
+  color: #e3fcb5;
+  background: radial-gradient(circle at 50% 50%, #1c2713, #11190c 68%, #0d130a);
+}
+.relay-track {
+  position: absolute;
+  inset: 4.5%;
+  border-radius: 50%;
+  background: conic-gradient(#d6fa7d var(--progress, 0deg), #34452a 0);
+  mask-image: radial-gradient(farthest-side, transparent 94%, #000 94%);
+}
+.relay-type .dial-zone { color: #b3d777; }
+.relay-time {
+  display: block;
+  margin: 2.5cqi 0;
+  font-family: 'Arial Narrow', 'Segoe UI', sans-serif;
+  font-size: 23cqi;
+  font-weight: 850;
+  letter-spacing: -.085em;
+  line-height: .98;
+}
+.relay-meta { display: flex; gap: 3cqi; justify-content: center; align-items: center; }
+.relay-meta strong { font-size: 6cqi; color: #e2ff9a; }
+.relay-meta span { border-left: 1px solid #678344; padding-left: 3cqi; font-size: 4.4cqi; }
+
+.face-dial[data-face="paper"] {
+  color: #3c241e;
+  background: radial-gradient(circle at 48% 30%, #ffefd6, #e6caae);
+  box-shadow: inset 0 0 8cqi #8d685d5c;
+}
+.paper-rule {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid #8759498c;
+  border-radius: 50%;
+}
+.paper-type .dial-zone { color: #733a2d; }
+.paper-time {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  margin-top: 3cqi;
+  font: 400 24cqi/.94 Georgia, serif;
+  letter-spacing: -.09em;
+}
+.paper-colon { color: #963f31; margin-inline: 1.4cqi 2.1cqi; }
+.paper-type .dial-date {
+  border-top: 1px solid #985f4a75;
+  width: max-content;
+  max-width: 100%;
+  padding: 3cqi 1cqi 0;
+  margin: 4cqi auto 0;
+}
+
+.face-gallery {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 4cqi 2cqi;
+  padding: 14% 17% 20%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.face-gallery::-webkit-scrollbar { display: none; }
+.face-gallery:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; border-radius: 50%; }
+.face-gallery button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1.3cqi;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 1px;
+  font-size: clamp(9px, 4cqi, 13px);
+  line-height: 1.2;
+}
+.face-gallery button:hover { background: var(--hover); }
+.face-gallery button:focus-visible { outline-offset: 0; }
+.face-gallery button[aria-pressed="true"] { color: var(--yellow); font-weight: 650; }
+.face-gallery button[aria-pressed="true"] .face-sample { outline: 1px solid var(--accent); outline-offset: 2px; }
+.face-sample {
+  position: relative;
+  display: block;
+  width: clamp(30px, 22cqi, 68px);
+  aspect-ratio: 1;
+  border: 1px solid #62706e;
+  border-radius: 50%;
+}
+.face-sample .dial-date, .face-sample .dial-zone, .face-sample .relay-meta,
+.face-sample .observatory-date { display: none; }
+.face-sample .meridian-time small { display: none; }
+
+.face-dial[data-face="caliber"] {
+  --tick-color: #dbb275d8;
+  color: #e4c38e;
+  background: radial-gradient(circle at 50% 44%, #3b3025, #171719 66%, #242026);
+}
+.caliber-rim, .regulator-track {
+  position: absolute;
+  inset: 3%;
+  border: 1px solid #a77b51;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.4cqi #251b1a, 0 0 0 1px #352723;
+}
+.caliber-window {
+  display: block;
+  position: absolute;
+  inset: 24% 23%;
+  border-radius: 22% 40% 30% 41%;
+  border: .6cqi solid #6e4c36;
+  background: radial-gradient(circle at 50% 44%, #251a19, #0e1217);
+  box-shadow: 0 0 0 1cqi #101213, inset 0 0 0 1px #281c17;
+  overflow: hidden;
+}
+.caliber-gear {
+  position: absolute;
+  width: 69%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#c49866 0 7deg, #805138 7deg 11deg, transparent 11deg 15deg);
+}
+.caliber-gear::after {
+  position: absolute;
+  content: '';
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e0b87f 0 6%, #402e29 7% 13%, transparent 14%),
+    repeating-conic-gradient(from 15deg, #aa744c 0 26deg, #211a1a 26deg 42deg, #493328 42deg 60deg);
+  border: .5cqi solid #d1a878;
+}
+.gear-large { top: 9%; left: -10%; animation: caliber-drive 32s linear infinite; }
+.gear-small { top: 43%; left: 45%; width: 53%; animation: caliber-drive 24s linear infinite reverse; }
+.caliber-bridge {
+  position: absolute;
+  width: 130%;
+  height: 8%;
+  left: -15%;
+  top: 54%;
+  transform: rotate(-23deg);
+  background: linear-gradient(#857160, #4c3b34);
+  box-shadow: 0 0 0 1px #251712;
+}
+.caliber-marker {
+  position: absolute;
+  inset-inline: 0;
+  font: 700 7cqi/1 Georgia, serif;
+}
+.caliber-marker.north { top: 11%; }
+.caliber-marker.south { bottom: 10%; }
+.caliber-date {
+  position: absolute;
+  right: 11%;
+  top: 47%;
+  font-size: 3.25cqi;
+  padding: .45cqi .7cqi;
+  border: 1px solid #75573d;
+  background: #201819;
+}
+[data-face="caliber"] .second-hand { background: #e98462; }
+@keyframes caliber-drive { to { transform: rotate(360deg); } }
+
+.face-dial[data-face="regulator"] {
+  color: #203534;
+  background: radial-gradient(circle, #fff4d6 26%, #ebdab1 73%, #bfa87e);
+}
+.regulator-track {
+  inset: 5%;
+  border: .6cqi double #67776f;
+  box-shadow: none;
+}
+[data-face="regulator"] .dial-number { font-size: 7cqi; }
+.regulator-date {
+  position: absolute;
+  top: 31%;
+  inset-inline: 0;
+  font-size: 3.7cqi;
+  letter-spacing: .12em;
+}
+.regulator-subdial {
+  position: absolute;
+  width: 27%;
+  aspect-ratio: 1;
+  top: 61%;
+  left: 36.5%;
+  border-radius: 50%;
+  border: .5cqi solid #66766c;
+  box-shadow: inset 0 0 0 .8cqi #f6e8c5;
+  background: radial-gradient(circle, #f8ebcc 0 65%, #87958c 66% 69%, #f6e8c5 70%);
+  font: 600 3cqi/1.5 Georgia, serif;
+}
+.sub-seconds {
+  position: absolute;
+  bottom: 50%;
+  width: .85cqi;
+  height: 36%;
+  left: calc(50% - .425cqi);
+  transform-origin: center bottom;
+  transform: rotate(var(--second-angle, 0deg));
+  background: #ad352c;
+}
+[data-face="regulator"] .hour-hand { background: #284757; }
+[data-face="regulator"] .minute-hand { background: #355d6e; }
+[data-face="regulator"] .pinion { background: #294b50; box-shadow: 0 0 0 .55cqi #ddcba4; }
+
+.face-dial[data-face="pace"] {
+  color: #fff1e9;
+  background: radial-gradient(circle at 52% 38%, #40242c, #22191e 50%, #16151b);
+}
+[data-face="pace"] .relay-track {
+  inset: 6%;
+  background: conic-gradient(#ff7856 var(--progress, 0deg), #50333a 0);
+  mask-image: radial-gradient(farthest-side, transparent 91%, #000 91%);
+}
+.pace-type, .altitude-type {
+  display: block;
+  position: absolute;
+  inset-inline: 12%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.pace-type .dial-zone { color: #ffb39d; }
+.pace-time {
+  display: block;
+  margin: 4cqi 0;
+  font: 850 24cqi/.86 'Arial Narrow', 'Segoe UI', sans-serif;
+  letter-spacing: -.09em;
+}
+.pace-seconds {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2cqi;
+  border: 1px solid #a55449;
+  padding: 1cqi 3cqi;
+  color: #ffd5c6;
+  font-size: 6cqi;
+}
+.pace-seconds small { font-size: 3cqi; letter-spacing: .19em; }
+
+.face-dial[data-face="altitude"] {
+  --tick-color: #79d4dfaf;
+  color: #d8f3f0;
+  background: radial-gradient(circle, #14383c, #152930 66%, #0f181e);
+}
+.altitude-date {
+  display: block;
+  font-size: 4.8cqi;
+  color: #98d7e0;
+  letter-spacing: .16em;
+}
+.altitude-time {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2cqi;
+  margin: 3.8cqi auto;
+  font: 750 18cqi/1 'Segoe UI', sans-serif;
+  letter-spacing: -.07em;
+}
+.altitude-time span {
+  border: 1px solid #7ac7c790;
+  padding: 2cqi 0;
+  background: #1a484b;
+}
+.altitude-time span:nth-child(2) { background: #cadfce; color: #162f34; }
+.altitude-seconds {
+  display: block;
+  height: 1.4cqi;
+  width: 83%;
+  margin: 0 auto 3.2cqi;
+  background: linear-gradient(to right, #99eee5 var(--seconds-fill, 0%), #48676b 0);
+}
+.altitude-type .dial-zone { color: #9dd8db; }
+.face-sample :is(.caliber-date, .regulator-date, .pace-type .dial-zone, .pace-seconds, .altitude-date, .altitude-type .dial-zone, .altitude-seconds) { display: none; }
+@media (prefers-reduced-motion: reduce) { .caliber-gear { animation: none; } }
+
+.retro-type {
+  position: absolute;
+  inset-inline: 9%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: block;
+}
+.retro-time {
+  display: block;
+  margin-top: 2.5cqi;
+  font: 800 20cqi/.95 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: -.07em;
+}
+.face-dial[data-face="pipboy"] {
+  color: #a7fb79;
+  background: radial-gradient(ellipse, #19341f, #0c1e13 62%, #08150d);
+  text-shadow: 0 0 2.5cqi #84ff5c80;
+}
+[data-face="pipboy"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 .9cqi, #7dff6b11 .9cqi 1.2cqi);
+  pointer-events: none;
+}
+.pip-frame {
+  position: absolute;
+  inset: 7%;
+  border: 1px solid #68ad4e9e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.7cqi #22482eb0, inset 0 0 4cqi #43763d42;
+}
+.pip-markers {
+  position: absolute;
+  inset: 15% 34% auto;
+  height: 2.4cqi;
+  background: repeating-linear-gradient(90deg, #9ee666 0 1cqi, transparent 1cqi 3.4cqi);
+  mask-image: linear-gradient(90deg, transparent, #000 15% 85%, transparent);
+}
+.pip-line {
+  display: flex;
+  justify-content: space-between;
+  width: 76%;
+  margin: 3.4cqi auto 0;
+  padding-top: 2cqi;
+  border-top: 1px solid #83c46e9e;
+  font: 600 4.4cqi/1.15 'Cascadia Mono', Consolas, monospace;
+}
+.pip-progress {
+  position: absolute;
+  inset: auto 27% 22%;
+  height: 1.8cqi;
+  background: linear-gradient(90deg, #a7fb79 var(--seconds-fill, 0%), #385a37 0);
+}
+.face-dial[data-face="starraid"] {
+  color: #e6fcff;
+  background: radial-gradient(ellipse at 53% 34%, #1c224e, #0b1029 72%);
+}
+.star-field {
+  position: absolute;
+  inset: 0;
+  opacity: .6;
+  background: radial-gradient(circle at 10% 25%, #ddf6ff 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 52%, #94bbff 1px, transparent 1.6px),
+    radial-gradient(circle at 51% 90%, #bba6ff 1px, transparent 1.6px);
+  background-size: 29% 27%, 24% 35%, 29% 31%;
+}
+.star-formation {
+  position: absolute;
+  inset: 21% 23% auto;
+  display: flex;
+  justify-content: space-between;
+  color: #f381c2;
+  animation: star-patrol 3.8s steps(5, end) infinite alternate;
+}
+.star-formation i, .star-player {
+  display: block;
+  width: 9cqi;
+  aspect-ratio: 1.55;
+  background: currentColor;
+  clip-path: polygon(0 60%, 13% 60%, 13% 30%, 32% 30%, 32% 8%, 68% 8%, 68% 30%, 87% 30%, 87% 60%, 100% 60%, 100% 83%, 64% 83%, 64% 100%, 36% 100%, 36% 83%, 0 83%);
+}
+.star-formation i:nth-child(2) { color: #bfabff; }
+.star-player {
+  position: absolute;
+  inset: auto auto 16% 45.5%;
+  color: #8efee4;
+  clip-path: polygon(42% 0, 58% 0, 58% 25%, 75% 25%, 75% 59%, 100% 59%, 100% 93%, 0 93%, 0 59%, 25% 59%, 25% 25%, 42% 25%);
+}
+[data-face="starraid"] .retro-time { text-shadow: .6cqi .6cqi #8b489e; }
+[data-face="starraid"] .dial-zone, [data-face="starraid"] .dial-date { color: #a6d7ed; }
+@keyframes star-patrol { to { transform: translateX(12%); } }
+
+.face-dial[data-face="blockdrop"] {
+  color: #f3eaff;
+  background: radial-gradient(circle, #241d48, #10102a 76%);
+}
+.block-grid {
+  position: absolute;
+  inset: 12% 23%;
+  background: repeating-linear-gradient(0deg, #7b6da135 0 1px, transparent 1px 7.1cqi),
+    repeating-linear-gradient(90deg, #7b6da135 0 1px, transparent 1px 7.1cqi);
+}
+.block-grid i {
+  --tile: 6.4cqi;
+  position: absolute;
+  width: var(--tile);
+  aspect-ratio: 1;
+  border-radius: 16%;
+  background: #ef88b5;
+  box-shadow: var(--tile) 0 #ef88b5, var(--tile) calc(var(--tile) * 2) #f6c263,
+    calc(var(--tile) * 2) var(--tile) #7de0cc;
+}
+.block-grid i:nth-child(1) { top: 0; left: 6%; animation: tile-fall 3.4s steps(4, end) infinite; }
+.block-grid i:nth-child(2) { bottom: 14%; right: 32%; transform: rotate(180deg); }
+.block-grid i:nth-child(3) { bottom: 0; left: 5%; background: #8e92fb; }
+[data-face="blockdrop"] .retro-type {
+  width: 74%;
+  margin: 0 auto;
+  padding: 3.1cqi 0;
+  border-radius: 1.5cqi;
+  background: #171333eb;
+}
+[data-face="blockdrop"] .dial-zone, [data-face="blockdrop"] .dial-date { color: #cfbdf7; }
+@keyframes tile-fall { from { transform: translateY(-80%); opacity: .3; } to { transform: translateY(120%); } }
+
+.face-dial[data-face="jumpbit"] {
+  color: #fff0d0;
+  background: linear-gradient(#232044 0 21%, #382651 44%, #70424f 73%, #2b2d42 100%);
+}
+.jump-moon {
+  position: absolute;
+  top: 14%;
+  right: 24%;
+  width: 12cqi;
+  aspect-ratio: 1;
+  background: #f9c082;
+  clip-path: polygon(25% 0,75% 0,75% 12%,88% 12%,88% 25%,100% 25%,100% 75%,88% 75%,88% 88%,75% 88%,75% 100%,25% 100%,25% 88%,12% 88%,12% 75%,0 75%,0 25%,12% 25%,12% 12%,25% 12%);
+}
+.jump-landscape {
+  position: absolute;
+  inset: 68% 0 0;
+  background: #336254;
+  clip-path: polygon(0 48%, 18% 48%, 18% 35%, 35% 35%, 35% 72%, 46% 72%, 46% 52%, 65% 52%, 65% 9%, 100% 9%, 100% 100%, 0 100%);
+}
+.jump-landscape::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, #7ea67a23 0 2cqi, transparent 2cqi 6cqi),
+    repeating-linear-gradient(#aecf8933 0 .7cqi, transparent .7cqi 4cqi);
+}
+.jump-hero {
+  position: absolute;
+  bottom: 16%;
+  left: 46%;
+  width: 5cqi;
+  height: 6cqi;
+  background: #acf7d1;
+  clip-path: polygon(24% 0, 76% 0, 76% 14%, 100% 14%, 100% 78%, 75% 78%, 75% 100%, 25% 100%, 25% 78%, 0 78%, 0 14%, 24% 14%);
+  animation: jump-arc 4.6s steps(4, end) infinite;
+}
+@keyframes jump-arc { 0%, 70%, 100% { transform: translateY(0); } 81% { transform: translateY(-110%); } }
+[data-face="jumpbit"] .retro-type { top: 46%; }
+[data-face="jumpbit"] .retro-time { text-shadow: .65cqi .65cqi #2c1d35; }
+[data-face="jumpbit"] .dial-date, [data-face="jumpbit"] .dial-zone { color: #ffd5a9; }
+.face-sample :is(.pip-line, .pip-progress) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .star-formation, .block-grid i, .jump-hero { animation: none; }
+}
