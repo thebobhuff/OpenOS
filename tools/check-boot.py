@@ -175,7 +175,27 @@ def check_display(send, receive):
     receive(rb"@display\t\d+\t0\twrist")
 
 
+def check_watch7(command):
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT) as vm, selectors.DefaultSelector() as console:
+        try:
+            console.register(vm.stdout, selectors.EVENT_READ)
+            wait_for(console, vm,
+                     rb"BobOS native bring-up target=SM-L315U\r?\n"
+                     rb"kernel=[^\r\n]+ architecture=aarch64\r?\n"
+                     rb"board=[^\r\n]+\r?\n"
+                     rb"drm_connectors=\d+\r?\nframebuffers=\d+\r?\ninput_devices=\d+\r?\n"
+                     rb"battery=unavailable\r?\nBobOS native probe complete\r?\n")
+        finally:
+            vm.terminate()
+            vm.wait(timeout=5)
+    print("PASS: SM-L315U initramfs reached PID 1 and reported ARM64 board and driver inventory in QEMU")
+
+
 def main():
+    if sys.argv[1:2] == ["--watch7"]:
+        check_watch7(sys.argv[2:])
+        return
     check_session(sys.argv[1:], check_terminal)
     print("PASS: ARM64 boot, clock, system screen, back navigation, power off")
     command = [*sys.argv[1:-1], sys.argv[-1] + " -- --preview"]

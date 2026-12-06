@@ -246,10 +246,29 @@ names, ABI, API level, and bootloader properties. It sends no firmware to
 the watch and does not reboot it. The other preflight option accepts the
 build number from **Settings → About watch → Software information**.
 
-A hardware install still needs a kernel and device tree for this exact
-variant, a verified boot method for its firmware, and a tested stock
-recovery path. The first hardware milestone is a visible clock that
-responds to a watch button.
+### Build the native boot probe
+
+From PowerShell in the project directory:
+
+```powershell
+wsl -d Ubuntu -- make watch7
+wsl -d Ubuntu -- make watch7-check
+```
+
+`make watch7` builds `build/watch7/sm-l315u-initramfs.cpio.gz`, a standalone
+ARM64 early-userspace archive. Its `/init` runs as PID 1 and reports the
+kernel architecture, device tree model, and Linux display, input, and battery
+interfaces on the boot console. It leaves storage partitions untouched.
+`make watch7-check` boots the archive on QEMU and verifies that it reaches
+the probe. The QEMU check uses the Alpine virtual-board kernel.
+
+The archive is a development input for a compatible kernel and device tree.
+Samsung's firmware and the verified boot image for this watch are still
+needed. A flash also requires a supported install method for the installed
+firmware and a tested stock recovery path. Use the read-only Wi-Fi probe
+above to capture the firmware build and board details before selecting
+hardware inputs. The first hardware milestone after the boot probe is a
+visible clock that responds to a watch button.
 
 - [Alpine ARM64 virtual kernel](https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/aarch64/netboot/)
 - [QEMU ARM virtual board](https://www.qemu.org/docs/master/system/arm/virt.html)

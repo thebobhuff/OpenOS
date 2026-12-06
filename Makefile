@@ -6,7 +6,7 @@ KERNEL_URL ?= https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/aarch64/netbo
 
 .DEFAULT_GOAL := all
 .DELETE_ON_ERROR:
-.PHONY: all run run-preview check
+.PHONY: all run run-preview check watch7 watch7-check
 
 all: build/Image build/initramfs.cpio.gz
 
@@ -47,3 +47,21 @@ run-preview: all
 
 check: all
 	python3 tools/check-boot.py $(BOOT) -append '$(BOOT_ARGS)'
+
+WATCH7_RAMDISK = build/watch7/sm-l315u-initramfs.cpio.gz
+
+watch7: $(WATCH7_RAMDISK)
+
+$(WATCH7_RAMDISK): src/watch7-init.c Makefile | build
+	mkdir -p $(@D)
+	@set -eu; tmp=$$(mktemp -d "$(@D)/ramdisk.XXXXXX"); \
+	trap 'rm -f "$$tmp/root/init" "$$tmp/archive.cpio" "$$tmp/archive.gz"; rmdir "$$tmp/root/dev" "$$tmp/root/sys" "$$tmp/root/proc" "$$tmp/root" "$$tmp"' EXIT; \
+	mkdir -p "$$tmp/root/dev" "$$tmp/root/proc" "$$tmp/root/sys"; \
+	$(CROSS_COMPILE)gcc -std=c11 -Os -Wall -Wextra -Werror -static -s -o "$$tmp/root/init" $<; \
+	(cd "$$tmp/root" && printf '%s\n' init dev proc sys | cpio --quiet --owner=0:0 --create --format=newc) > "$$tmp/archive.cpio"; \
+	gzip -n -c "$$tmp/archive.cpio" > "$$tmp/archive.gz"; \
+	mv -f "$$tmp/archive.gz" $@
+
+watch7-check: override WATCH_INITRAMFS = $(WATCH7_RAMDISK)
+watch7-check: build/Image $(WATCH7_RAMDISK)
+	python3 tools/check-boot.py --watch7 $(BOOT) -append '$(BOOT_ARGS)'
